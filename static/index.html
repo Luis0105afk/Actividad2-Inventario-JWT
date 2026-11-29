@@ -1,0 +1,1488 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Panel de Inventario - Neon Cloud</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-50 font-sans text-slate-800">
+
+    <!-- ========================================== -->
+    <!-- PANTALLA DE INICIO DE SESIÓN -->
+    <!-- ========================================== -->
+
+    <div id="pantalla-login"
+         class="min-h-screen flex items-center justify-center bg-slate-100 p-4">
+
+        <div class="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md">
+
+            <h1 class="text-2xl font-bold text-center mb-2">
+                📦 Control de Inventario
+            </h1>
+
+            <p class="text-center text-slate-500 mb-6">
+                Inicio de sesión con JWT
+            </p>
+
+            <form id="form-login" class="space-y-4">
+
+                <div>
+                    <label class="block text-sm font-semibold mb-1">
+                        Usuario
+                    </label>
+
+                    <input
+                        type="text"
+                        id="login-usuario"
+                        required
+                        autocomplete="username"
+                        class="w-full border rounded-xl p-3"
+                        placeholder="Ingresa tu usuario">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold mb-1">
+                        Contraseña
+                    </label>
+
+                    <input
+                        type="password"
+                        id="login-password"
+                        required
+                        autocomplete="current-password"
+                        class="w-full border rounded-xl p-3"
+                        placeholder="Ingresa tu contraseña">
+                </div>
+
+                <button
+                    type="submit"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-semibold">
+
+                    Iniciar sesión
+
+                </button>
+
+            </form>
+
+            <p id="mensaje-login"
+               class="text-red-600 text-sm text-center mt-4"></p>
+
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- PANEL PRINCIPAL -->
+    <!-- ========================================== -->
+
+    <div id="panel-inventario"
+         class="hidden max-w-7xl mx-auto p-6">
+
+        <!-- ENCABEZADO -->
+
+        <header class="flex flex-col md:flex-row justify-between items-center mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-100 gap-4">
+
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900">
+                    📦 Control de Inventario
+                </h1>
+
+                <p class="text-sm text-slate-500">
+                    Base de datos en la nube (Neon PostgreSQL)
+                </p>
+
+                <p id="info-usuario"
+                   class="text-sm font-semibold text-indigo-600 mt-2">
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+
+                <div id="badge-alerta"
+                     class="hidden bg-red-100 text-red-700 px-4 py-2 rounded-xl text-sm font-semibold">
+
+                    ⚠️ ¡Hay productos con stock bajo!
+
+                </div>
+
+                <button
+                    id="btn-cerrar-sesion"
+                    type="button"
+                    class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-sm font-semibold">
+
+                    Cerrar sesión
+
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- ====================================== -->
+        <!-- GRID PRINCIPAL -->
+        <!-- ====================================== -->
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- ================================== -->
+            <!-- TABLA DE PRODUCTOS -->
+            <!-- ================================== -->
+
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col">
+
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+
+                    <h2 class="text-lg font-semibold text-slate-800">
+                        Inventario Actual
+                    </h2>
+
+                    <button
+                        id="btn-actualizar"
+                        type="button"
+                        class="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 px-4 py-2 rounded-xl text-xs font-semibold">
+
+                        🔄 Actualizar
+
+                    </button>
+
+                </div>
+
+                <div class="overflow-x-auto flex-1">
+
+                    <table class="w-full text-left border-collapse">
+
+                        <thead>
+                            <tr class="border-b border-slate-100 text-xs text-slate-400 uppercase tracking-wider">
+
+                                <th class="pb-3 pr-3">
+                                    ID / Producto
+                                </th>
+
+                                <th class="pb-3 pr-3">
+                                    Categoría
+                                </th>
+
+                                <th class="pb-3 pr-3">
+                                    Proveedor
+                                </th>
+
+                                <th class="pb-3 pr-3">
+                                    Stock
+                                </th>
+
+                                <th class="pb-3">
+                                    Precio
+                                </th>
+
+                            </tr>
+                        </thead>
+
+                        <tbody id="tabla-productos"
+                               class="divide-y divide-slate-100 text-sm">
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="msg-inventario"
+                   class="text-sm text-center text-slate-500 mt-4">
+                </p>
+
+            </div>
+
+
+            <!-- ================================== -->
+            <!-- COLUMNA DE FORMULARIOS -->
+            <!-- ================================== -->
+
+            <div class="space-y-6">
+
+
+                <!-- ============================== -->
+                <!-- REGISTRAR MOVIMIENTO -->
+                <!-- ============================== -->
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+
+                    <h2 class="text-base font-semibold mb-3 text-slate-800">
+                        🔄 Registrar Movimiento
+                    </h2>
+
+                    <form id="form-movimiento" class="space-y-3">
+
+                        <div class="grid grid-cols-2 gap-2">
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">
+                                    ID Producto
+                                </label>
+
+                                <input
+                                    type="number"
+                                    min="1"
+                                    id="mov_id_producto"
+                                    required
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">
+                                    Tipo
+                                </label>
+
+                                <select
+                                    id="tipo_movimiento"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+
+                                    <option value="ENTRADA">
+                                        ENTRADA
+                                    </option>
+
+                                    <option value="SALIDA">
+                                        SALIDA
+                                    </option>
+
+                                    <option value="AJUSTE">
+                                        AJUSTE
+                                    </option>
+
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">
+                                    Cantidad
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="cantidad"
+                                    min="1"
+                                    required
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">
+                                    Motivo
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="motivo"
+                                    placeholder="Ej. Venta"
+                                    required
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 rounded-xl text-sm">
+
+                            Guardar Movimiento
+
+                        </button>
+
+                    </form>
+
+                    <div id="msg-movimiento"
+                         class="mt-2 text-xs text-center font-medium">
+                    </div>
+
+                </div>
+
+
+                <!-- ============================== -->
+                <!-- NUEVO PRODUCTO -->
+                <!-- SOLO ADMINISTRADOR -->
+                <!-- ============================== -->
+
+                <div id="seccion-producto"
+                     class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+
+                    <h2 class="text-base font-semibold mb-3 text-slate-800">
+                        ➕ Nuevo Producto
+                    </h2>
+
+                    <form id="form-producto" class="space-y-3">
+
+                        <div class="grid grid-cols-2 gap-2">
+
+                            <input
+                                type="text"
+                                id="prod_nombre"
+                                placeholder="Nombre"
+                                required
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+
+                            <input
+                                type="text"
+                                id="prod_codigo"
+                                placeholder="Código Barras"
+                                required
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+
+                            <select
+                                id="prod_categoria"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+
+                                <option value="">
+                                    Selecciona Categoría
+                                </option>
+
+                            </select>
+
+                            <select
+                                id="prod_proveedor"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+
+                                <option value="">
+                                    Selecciona Proveedor
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+
+                            <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                id="prod_pcompra"
+                                placeholder="P. Compra"
+                                required
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+
+                            <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                id="prod_pventa"
+                                placeholder="P. Venta"
+                                required
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+
+                            <input
+                                type="number"
+                                min="0"
+                                id="prod_stock"
+                                placeholder="Stock"
+                                required
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-2 rounded-xl text-sm">
+
+                            Registrar Producto
+
+                        </button>
+
+                    </form>
+
+                    <div id="msg-producto"
+                         class="mt-2 text-xs text-center font-medium">
+                    </div>
+
+                </div>
+
+
+                <!-- ============================== -->
+                <!-- NUEVA CATEGORÍA -->
+                <!-- SOLO ADMINISTRADOR -->
+                <!-- ============================== -->
+
+                <div id="seccion-categoria"
+                     class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+
+                    <h2 class="text-base font-semibold mb-3 text-slate-800">
+                        🏷️ Nueva Categoría
+                    </h2>
+
+                    <p class="text-xs text-slate-500 mb-4">
+                        Registra una nueva categoría para clasificar los productos del inventario.
+                    </p>
+
+                    <form id="form-categoria" class="space-y-3">
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">
+                                Nombre de la categoría
+                            </label>
+
+                            <input
+                                type="text"
+                                id="cat_nombre"
+                                placeholder="Ej. Electrónica"
+                                maxlength="100"
+                                required
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="w-full bg-violet-600 hover:bg-violet-700 text-white font-medium py-2 rounded-xl text-sm">
+
+                            Guardar Categoría
+
+                        </button>
+
+                    </form>
+
+                    <div id="msg-categoria"
+                         class="mt-2 text-xs text-center font-medium">
+                    </div>
+
+                </div>
+
+
+                <!-- ============================== -->
+                <!-- NUEVO PROVEEDOR -->
+                <!-- SOLO ADMINISTRADOR -->
+                <!-- ============================== -->
+
+                <div id="seccion-proveedor"
+                     class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+
+                    <h2 class="text-base font-semibold mb-3 text-slate-800">
+                        🚚 Nuevo Proveedor
+                    </h2>
+
+                    <p class="text-xs text-slate-500 mb-4">
+                        Registra los datos de un proveedor para asociarlo a los productos.
+                    </p>
+
+                    <form id="form-proveedor" class="space-y-3">
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">
+                                Nombre de la empresa
+                            </label>
+
+                            <input
+                                type="text"
+                                id="prov_empresa"
+                                placeholder="Ej. Distribuidora Central"
+                                required
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">
+                                Nombre del contacto
+                            </label>
+
+                            <input
+                                type="text"
+                                id="prov_contacto"
+                                placeholder="Nombre del representante"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">
+                                    Teléfono
+                                </label>
+
+                                <input
+                                    type="tel"
+                                    id="prov_telefono"
+                                    placeholder="Teléfono"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">
+                                    Correo electrónico
+                                </label>
+
+                                <input
+                                    type="email"
+                                    id="prov_email"
+                                    placeholder="Correo"
+                                    class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">
+                                Dirección
+                            </label>
+
+                            <input
+                                type="text"
+                                id="prov_direccion"
+                                placeholder="Dirección del proveedor"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-xl text-sm">
+
+                            Guardar Proveedor
+
+                        </button>
+
+                    </form>
+
+                    <div id="msg-proveedor"
+                         class="mt-2 text-xs text-center font-medium">
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT -->
+    <!-- ========================================== -->
+
+    <script>
+
+        const API_URL =
+            window.location.protocol === "file:"
+                ? "http://127.0.0.1:8000"
+                : "";
+
+        let tokenJWT = null;
+        let usuarioActual = null;
+
+
+        // ==========================================
+        // FUNCIONES AUXILIARES
+        // ==========================================
+
+        function obtenerElemento(id) {
+            return document.getElementById(id);
+        }
+
+
+        function mostrarMensaje(id, texto, exito = true) {
+
+            const elemento = obtenerElemento(id);
+
+            elemento.className = exito
+                ? "mt-2 text-xs text-center font-medium text-emerald-600"
+                : "mt-2 text-xs text-center font-medium text-red-600";
+
+            elemento.textContent = texto;
+        }
+
+
+        function crearCelda(texto, clases = "") {
+
+            const td = document.createElement("td");
+
+            td.className = clases;
+            td.textContent = texto;
+
+            return td;
+        }
+
+
+        // ==========================================
+        // PETICIONES AUTORIZADAS CON JWT
+        // ==========================================
+
+        async function peticionAutorizada(ruta, opciones = {}) {
+
+            if (!tokenJWT) {
+                throw new Error("Debes iniciar sesión");
+            }
+
+            const headers = new Headers(
+                opciones.headers || {}
+            );
+
+            headers.set(
+                "Authorization",
+                `Bearer ${tokenJWT}`
+            );
+
+            return fetch(`${API_URL}${ruta}`, {
+                ...opciones,
+                headers
+            });
+        }
+
+
+        async function solicitarJSON(ruta, opciones = {}) {
+
+            const respuesta = await peticionAutorizada(
+                ruta,
+                opciones
+            );
+
+            const datos = await respuesta.json();
+
+            if (!respuesta.ok) {
+
+                let detalle = datos.detail;
+
+                if (Array.isArray(detalle)) {
+                    detalle = detalle
+                        .map(error => error.msg)
+                        .join(", ");
+                }
+
+                throw new Error(
+                    detalle || "Error en la solicitud"
+                );
+            }
+
+            return datos;
+        }
+
+
+        async function enviarJSON(ruta, datos) {
+
+            return solicitarJSON(ruta, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(datos)
+            });
+        }
+
+
+        // ==========================================
+        // INICIO DE SESIÓN
+        // ==========================================
+
+        obtenerElemento("form-login").addEventListener(
+            "submit",
+            async (e) => {
+
+                e.preventDefault();
+
+                const usuario = obtenerElemento(
+                    "login-usuario"
+                ).value.trim();
+
+                const password = obtenerElemento(
+                    "login-password"
+                ).value;
+
+                const mensaje = obtenerElemento(
+                    "mensaje-login"
+                );
+
+                mensaje.textContent = "";
+
+                try {
+
+                    const datosFormulario =
+                        new URLSearchParams();
+
+                    datosFormulario.append(
+                        "username",
+                        usuario
+                    );
+
+                    datosFormulario.append(
+                        "password",
+                        password
+                    );
+
+                    const respuesta = await fetch(
+                        `${API_URL}/login`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type":
+                                    "application/x-www-form-urlencoded"
+                            },
+                            body: datosFormulario.toString()
+                        }
+                    );
+
+                    const datos = await respuesta.json();
+
+                    if (!respuesta.ok) {
+                        throw new Error(
+                            datos.detail ||
+                            "Usuario o contraseña incorrectos"
+                        );
+                    }
+
+                    tokenJWT = datos.access_token;
+
+                    usuarioActual = await solicitarJSON(
+                        "/me"
+                    );
+
+                    configurarPanelPorRol();
+
+                    obtenerElemento(
+                        "pantalla-login"
+                    ).classList.add("hidden");
+
+                    obtenerElemento(
+                        "panel-inventario"
+                    ).classList.remove("hidden");
+
+                    await inicializar();
+
+                } catch (error) {
+
+                    tokenJWT = null;
+                    usuarioActual = null;
+
+                    mensaje.textContent = error.message;
+
+                    console.error(error);
+                }
+            }
+        );
+
+
+        // ==========================================
+        // CONFIGURACIÓN SEGÚN EL ROL
+        // ==========================================
+
+        function configurarPanelPorRol() {
+
+            const esAdministrador =
+                usuarioActual.rol === "administrador";
+
+            const seccionesAdmin = [
+                "seccion-producto",
+                "seccion-categoria",
+                "seccion-proveedor"
+            ];
+
+            seccionesAdmin.forEach(id => {
+
+                obtenerElemento(id).classList.toggle(
+                    "hidden",
+                    !esAdministrador
+                );
+            });
+
+            const selectMovimiento = obtenerElemento(
+                "tipo_movimiento"
+            );
+
+            const opcionAjuste =
+                selectMovimiento.querySelector(
+                    'option[value="AJUSTE"]'
+                );
+
+            if (opcionAjuste) {
+
+                opcionAjuste.hidden = !esAdministrador;
+                opcionAjuste.disabled = !esAdministrador;
+            }
+
+            if (
+                !esAdministrador &&
+                selectMovimiento.value === "AJUSTE"
+            ) {
+                selectMovimiento.value = "ENTRADA";
+            }
+
+            const nombreRol = esAdministrador
+                ? "Administrador"
+                : "Almacenista";
+
+            obtenerElemento(
+                "info-usuario"
+            ).textContent =
+                `Usuario: ${usuarioActual.username} | Rol: ${nombreRol}`;
+        }
+
+
+        // ==========================================
+        // CERRAR SESIÓN
+        // ==========================================
+
+        obtenerElemento(
+            "btn-cerrar-sesion"
+        ).addEventListener("click", () => {
+
+            tokenJWT = null;
+            usuarioActual = null;
+
+            obtenerElemento(
+                "panel-inventario"
+            ).classList.add("hidden");
+
+            obtenerElemento(
+                "pantalla-login"
+            ).classList.remove("hidden");
+
+            obtenerElemento("form-login").reset();
+
+            obtenerElemento(
+                "mensaje-login"
+            ).textContent = "";
+
+        });
+
+
+        // ==========================================
+        // INICIALIZAR INVENTARIO
+        // ==========================================
+
+        async function inicializar() {
+
+            await Promise.all([
+                cargarDatos(),
+                cargarSelects()
+            ]);
+        }
+
+
+        // ==========================================
+        // CARGAR PRODUCTOS
+        // ==========================================
+
+        async function cargarDatos() {
+
+            const tbody = obtenerElemento(
+                "tabla-productos"
+            );
+
+            const mensaje = obtenerElemento(
+                "msg-inventario"
+            );
+
+            tbody.replaceChildren();
+
+            mensaje.textContent = "Cargando inventario...";
+
+            try {
+
+                const data = await solicitarJSON(
+                    "/productos"
+                );
+
+                const productos = data.productos || [];
+
+                mensaje.textContent = productos.length
+                    ? ""
+                    : "No hay productos registrados.";
+
+                productos.forEach(p => {
+
+                    const tr = document.createElement("tr");
+
+                    tr.className =
+                        "hover:bg-slate-50";
+
+                    const celdaProducto =
+                        document.createElement("td");
+
+                    celdaProducto.className =
+                        "py-3 pr-3 font-medium text-slate-900";
+
+                    const id = document.createElement("span");
+
+                    id.textContent = `#${p.id_producto}`;
+
+                    const nombre = document.createElement("div");
+
+                    nombre.className =
+                        "text-xs text-slate-500";
+
+                    nombre.textContent = p.producto;
+
+                    celdaProducto.append(
+                        id,
+                        nombre
+                    );
+
+                    tr.appendChild(celdaProducto);
+
+                    tr.appendChild(
+                        crearCelda(
+                            p.categoria || "N/D",
+                            "py-3 pr-3 text-slate-500 text-xs"
+                        )
+                    );
+
+                    tr.appendChild(
+                        crearCelda(
+                            p.proveedor || "N/D",
+                            "py-3 pr-3 text-slate-500 text-xs"
+                        )
+                    );
+
+                    const celdaStock =
+                        document.createElement("td");
+
+                    celdaStock.className = "py-3 pr-3";
+
+                    const stock =
+                        document.createElement("span");
+
+                    const stockBajo =
+                        p.stock_actual <= p.stock_minimo;
+
+                    stock.className = stockBajo
+                        ? "text-red-600 font-bold bg-red-50 px-2 py-1 rounded-md"
+                        : "text-slate-700";
+
+                    stock.textContent = p.stock_actual;
+
+                    celdaStock.appendChild(stock);
+
+                    tr.appendChild(celdaStock);
+
+                    tr.appendChild(
+                        crearCelda(
+                            `$${Number(p.precio_venta).toFixed(2)}`,
+                            "py-3 text-slate-600 text-xs"
+                        )
+                    );
+
+                    tbody.appendChild(tr);
+                });
+
+                const alertas = await solicitarJSON(
+                    "/productos/alertas"
+                );
+
+                const hayAlertas =
+                    (alertas.alertas_stock || []).length > 0;
+
+                obtenerElemento(
+                    "badge-alerta"
+                ).classList.toggle(
+                    "hidden",
+                    !hayAlertas
+                );
+
+            } catch (error) {
+
+                mensaje.textContent =
+                    "Error al cargar el inventario: " +
+                    error.message;
+
+                console.error(error);
+            }
+        }
+
+
+        // ==========================================
+        // CARGAR CATEGORÍAS Y PROVEEDORES
+        // ==========================================
+
+        async function cargarSelects() {
+
+            try {
+
+                await Promise.all([
+                    cargarCategorias(),
+                    cargarProveedores()
+                ]);
+
+            } catch (error) {
+                console.error(
+                    "Error cargando catálogos:",
+                    error
+                );
+            }
+        }
+
+
+        // ==========================================
+        // CARGAR CATEGORÍAS
+        // ==========================================
+
+        async function cargarCategorias(
+            categoriaSeleccionada = null
+        ) {
+
+            const data = await solicitarJSON(
+                "/categorias"
+            );
+
+            const select = obtenerElemento(
+                "prod_categoria"
+            );
+
+            const valorAnterior =
+                categoriaSeleccionada !== null
+                    ? String(categoriaSeleccionada)
+                    : select.value;
+
+            select.replaceChildren();
+
+            select.add(
+                new Option(
+                    "Selecciona Categoría",
+                    ""
+                )
+            );
+
+            (data.categorias || []).forEach(c => {
+
+                select.add(
+                    new Option(
+                        c.nombre,
+                        String(c.id_categoria)
+                    )
+                );
+            });
+
+            if (
+                [...select.options].some(
+                    opcion => opcion.value === valorAnterior
+                )
+            ) {
+                select.value = valorAnterior;
+            }
+        }
+
+
+        // ==========================================
+        // CARGAR PROVEEDORES
+        // ==========================================
+
+        async function cargarProveedores(
+            proveedorSeleccionado = null
+        ) {
+
+            const data = await solicitarJSON(
+                "/proveedores"
+            );
+
+            const select = obtenerElemento(
+                "prod_proveedor"
+            );
+
+            const valorAnterior =
+                proveedorSeleccionado !== null
+                    ? String(proveedorSeleccionado)
+                    : select.value;
+
+            select.replaceChildren();
+
+            select.add(
+                new Option(
+                    "Selecciona Proveedor",
+                    ""
+                )
+            );
+
+            (data.proveedores || []).forEach(p => {
+
+                select.add(
+                    new Option(
+                        p.nombre_empresa,
+                        String(p.id_proveedor)
+                    )
+                );
+            });
+
+            if (
+                [...select.options].some(
+                    opcion => opcion.value === valorAnterior
+                )
+            ) {
+                select.value = valorAnterior;
+            }
+        }
+
+
+        // ==========================================
+        // REGISTRAR MOVIMIENTO
+        // ==========================================
+
+        obtenerElemento(
+            "form-movimiento"
+        ).addEventListener(
+            "submit",
+            async (e) => {
+
+                e.preventDefault();
+
+                const payload = {
+
+                    id_producto: parseInt(
+                        obtenerElemento(
+                            "mov_id_producto"
+                        ).value,
+                        10
+                    ),
+
+                    tipo_movimiento:
+                        obtenerElemento(
+                            "tipo_movimiento"
+                        ).value,
+
+                    cantidad: parseInt(
+                        obtenerElemento(
+                            "cantidad"
+                        ).value,
+                        10
+                    ),
+
+                    motivo:
+                        obtenerElemento(
+                            "motivo"
+                        ).value.trim()
+                };
+
+                try {
+
+                    const data = await enviarJSON(
+                        "/movimientos",
+                        payload
+                    );
+
+                    mostrarMensaje(
+                        "msg-movimiento",
+                        data.mensaje,
+                        true
+                    );
+
+                    obtenerElemento(
+                        "form-movimiento"
+                    ).reset();
+
+                    await cargarDatos();
+
+                } catch (error) {
+
+                    mostrarMensaje(
+                        "msg-movimiento",
+                        error.message,
+                        false
+                    );
+                }
+            }
+        );
+
+
+        // ==========================================
+        // REGISTRAR NUEVO PRODUCTO
+        // ==========================================
+
+        obtenerElemento(
+            "form-producto"
+        ).addEventListener(
+            "submit",
+            async (e) => {
+
+                e.preventDefault();
+
+                if (
+                    !usuarioActual ||
+                    usuarioActual.rol !== "administrador"
+                ) {
+                    mostrarMensaje(
+                        "msg-producto",
+                        "No tienes permisos para registrar productos",
+                        false
+                    );
+
+                    return;
+                }
+
+                const categoria =
+                    obtenerElemento(
+                        "prod_categoria"
+                    ).value;
+
+                const proveedor =
+                    obtenerElemento(
+                        "prod_proveedor"
+                    ).value;
+
+                const payload = {
+
+                    codigo_barras:
+                        obtenerElemento(
+                            "prod_codigo"
+                        ).value.trim(),
+
+                    nombre:
+                        obtenerElemento(
+                            "prod_nombre"
+                        ).value.trim(),
+
+                    id_categoria:
+                        categoria
+                            ? parseInt(categoria, 10)
+                            : null,
+
+                    id_proveedor:
+                        proveedor
+                            ? parseInt(proveedor, 10)
+                            : null,
+
+                    precio_compra:
+                        parseFloat(
+                            obtenerElemento(
+                                "prod_pcompra"
+                            ).value
+                        ),
+
+                    precio_venta:
+                        parseFloat(
+                            obtenerElemento(
+                                "prod_pventa"
+                            ).value
+                        ),
+
+                    stock_actual:
+                        parseInt(
+                            obtenerElemento(
+                                "prod_stock"
+                            ).value,
+                            10
+                        )
+                };
+
+                try {
+
+                    const data = await enviarJSON(
+                        "/productos",
+                        payload
+                    );
+
+                    mostrarMensaje(
+                        "msg-producto",
+                        data.mensaje,
+                        true
+                    );
+
+                    obtenerElemento(
+                        "form-producto"
+                    ).reset();
+
+                    await inicializar();
+
+                } catch (error) {
+
+                    mostrarMensaje(
+                        "msg-producto",
+                        error.message,
+                        false
+                    );
+                }
+            }
+        );
+
+
+        // ==========================================
+        // REGISTRAR NUEVA CATEGORÍA
+        // ==========================================
+
+        obtenerElemento(
+            "form-categoria"
+        ).addEventListener(
+            "submit",
+            async (e) => {
+
+                e.preventDefault();
+
+                if (
+                    !usuarioActual ||
+                    usuarioActual.rol !== "administrador"
+                ) {
+                    mostrarMensaje(
+                        "msg-categoria",
+                        "Solo el administrador puede registrar categorías",
+                        false
+                    );
+
+                    return;
+                }
+
+                const nombre = obtenerElemento(
+                    "cat_nombre"
+                ).value.trim();
+
+                if (!nombre) {
+
+                    mostrarMensaje(
+                        "msg-categoria",
+                        "Escribe el nombre de la categoría",
+                        false
+                    );
+
+                    return;
+                }
+
+                try {
+
+                    const data = await enviarJSON(
+                        "/categorias",
+                        {
+                            nombre: nombre
+                        }
+                    );
+
+                    mostrarMensaje(
+                        "msg-categoria",
+                        "¡Categoría registrada correctamente!",
+                        true
+                    );
+
+                    obtenerElemento(
+                        "form-categoria"
+                    ).reset();
+
+                    await cargarCategorias(
+                        data.categoria.id_categoria
+                    );
+
+                } catch (error) {
+
+                    mostrarMensaje(
+                        "msg-categoria",
+                        error.message,
+                        false
+                    );
+                }
+            }
+        );
+
+
+        // ==========================================
+        // REGISTRAR NUEVO PROVEEDOR
+        // ==========================================
+
+        obtenerElemento(
+            "form-proveedor"
+        ).addEventListener(
+            "submit",
+            async (e) => {
+
+                e.preventDefault();
+
+                if (
+                    !usuarioActual ||
+                    usuarioActual.rol !== "administrador"
+                ) {
+                    mostrarMensaje(
+                        "msg-proveedor",
+                        "Solo el administrador puede registrar proveedores",
+                        false
+                    );
+
+                    return;
+                }
+
+                const payload = {
+
+                    nombre_empresa:
+                        obtenerElemento(
+                            "prov_empresa"
+                        ).value.trim(),
+
+                    contacto_nombre:
+                        obtenerElemento(
+                            "prov_contacto"
+                        ).value.trim() || null,
+
+                    telefono:
+                        obtenerElemento(
+                            "prov_telefono"
+                        ).value.trim() || null,
+
+                    email:
+                        obtenerElemento(
+                            "prov_email"
+                        ).value.trim() || null,
+
+                    direccion:
+                        obtenerElemento(
+                            "prov_direccion"
+                        ).value.trim() || null
+                };
+
+                if (!payload.nombre_empresa) {
+
+                    mostrarMensaje(
+                        "msg-proveedor",
+                        "Escribe el nombre del proveedor",
+                        false
+                    );
+
+                    return;
+                }
+
+                try {
+
+                    const data = await enviarJSON(
+                        "/proveedores",
+                        payload
+                    );
+
+                    mostrarMensaje(
+                        "msg-proveedor",
+                        "¡Proveedor registrado correctamente!",
+                        true
+                    );
+
+                    obtenerElemento(
+                        "form-proveedor"
+                    ).reset();
+
+                    await cargarProveedores(
+                        data.proveedor.id_proveedor
+                    );
+
+                } catch (error) {
+
+                    mostrarMensaje(
+                        "msg-proveedor",
+                        error.message,
+                        false
+                    );
+                }
+            }
+        );
+
+
+        // ==========================================
+        // BOTÓN ACTUALIZAR INVENTARIO
+        // ==========================================
+
+        obtenerElemento(
+            "btn-actualizar"
+        ).addEventListener(
+            "click",
+            async () => {
+
+                await inicializar();
+            }
+        );
+
+    </script>
+
+</body>
+</html>
